@@ -15,6 +15,7 @@ class UpdateProposalRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'project_id' => ['sometimes', 'nullable', 'uuid', Rule::exists('projects', 'id')->where('user_id', $this->user()->id)],
             'title' => ['sometimes', 'required', 'string', 'max:255'],
             'client_name' => ['sometimes', 'nullable', 'string', 'max:255'],
             'client_email' => ['sometimes', 'nullable', 'email', 'max:255'],

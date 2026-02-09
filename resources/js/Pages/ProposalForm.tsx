@@ -10,69 +10,85 @@ import { FormEvent, useState } from 'react';
 
 export default function ProposalForm({
     proposal,
+    projects,
 }: {
     proposal?: Proposal;
+    projects: Array<{ id: string; name: string; color: string }>;
 }) {
     const isEditing = !!proposal;
 
     const { data, setData, post, put, processing, errors } = useForm({
+        project_id: proposal?.project_id || '',
         title: proposal?.title || '',
         client_name: proposal?.client_name || '',
         client_email: proposal?.client_email || '',
-        content: proposal?.content || [
+        content: (proposal?.content || [
             { type: 'text', body: '' },
             { type: 'pricing', items: [] },
-        ] as ProposalSection[],
-        settings: proposal?.settings || { currency: 'USD', show_tax: false },
+        ]) as any,
+        settings: (proposal?.settings || { currency: 'USD', show_tax: false }) as any,
     });
 
     function handleSubmit(e: FormEvent) {
         e.preventDefault();
 
         if (isEditing) {
-            put(`/api/proposals/${proposal.id}`, {
-                onSuccess: () => router.visit('/dashboard'),
+            const updateUrl = route('proposals.modify', proposal.id);
+            console.log('Update URL:', updateUrl);
+            console.log('Proposal ID:', proposal.id);
+
+            post(updateUrl, {
+                preserveScroll: true,
+                onError: (errors) => {
+                    console.error('Update failed:', errors);
+                },
             });
         } else {
-            post('/api/proposals', {
-                onSuccess: () => router.visit('/dashboard'),
+            const storeUrl = route('proposals.save');
+            console.log('Store URL:', storeUrl);
+
+            post(storeUrl, {
+                preserveScroll: true,
+                onError: (errors) => {
+                    console.error('Create failed:', errors);
+                },
             });
         }
     }
 
     function addTextSection() {
-        setData('content', [...data.content, { type: 'text', body: '' }]);
+        setData('content' as any, [...(data.content as any), { type: 'text', body: '' }]);
     }
 
     function addPricingSection() {
-        setData('content', [
-            ...data.content,
+        setData('content' as any, [
+            ...(data.content as any),
             { type: 'pricing', items: [] },
         ]);
     }
 
     function addDivider() {
-        setData('content', [...data.content, { type: 'divider' }]);
+        setData('content' as any, [...(data.content as any), { type: 'divider' }]);
     }
 
     function removeSection(index: number) {
         setData(
-            'content',
-            data.content.filter((_, i) => i !== index),
+            'content' as any,
+            (data.content as any).filter((_: any, i: number) => i !== index),
         );
     }
 
     function updateSection(index: number, updates: Partial<ProposalSection>) {
         setData(
-            'content',
-            data.content.map((section, i) =>
+            'content' as any,
+            (data.content as any).map((section: any, i: number) =>
                 i === index ? { ...section, ...updates } : section,
             ),
         );
     }
 
     function addPricingItem(sectionIndex: number) {
-        const section = data.content[sectionIndex];
+        const section = (data.content as any)[sectionIndex];
         if (section.type !== 'pricing') return;
 
         const items = (section.items as Array<unknown>) || [];
@@ -80,7 +96,7 @@ export default function ProposalForm({
             items: [
                 ...items,
                 { name: '', description: '', quantity: 1, price: 0 },
-            ],
+            ] as any,
         });
     }
 
@@ -89,24 +105,24 @@ export default function ProposalForm({
         itemIndex: number,
         updates: Record<string, unknown>,
     ) {
-        const section = data.content[sectionIndex];
+        const section = (data.content as any)[sectionIndex];
         if (section.type !== 'pricing') return;
 
         const items = section.items as Array<Record<string, unknown>>;
         updateSection(sectionIndex, {
             items: items.map((item, i) =>
                 i === itemIndex ? { ...item, ...updates } : item,
-            ),
+            ) as any,
         });
     }
 
     function removePricingItem(sectionIndex: number, itemIndex: number) {
-        const section = data.content[sectionIndex];
+        const section = (data.content as any)[sectionIndex];
         if (section.type !== 'pricing') return;
 
         const items = section.items as Array<unknown>;
         updateSection(sectionIndex, {
-            items: items.filter((_, i) => i !== itemIndex),
+            items: items.filter((_, i) => i !== itemIndex) as any,
         });
     }
 
@@ -133,19 +149,37 @@ export default function ProposalForm({
 
                         <div className="space-y-4">
                             <div>
+                                <InputLabel htmlFor="project_id" value="Project (Optional)" />
+                                <select
+                                    id="project_id"
+                                    value={(data as any).project_id}
+                                    onChange={(e) => setData('project_id' as any, e.target.value)}
+                                    className="mt-1 w-full rounded-lg border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100"
+                                >
+                                    <option value="">No Project</option>
+                                    {projects.map((project) => (
+                                        <option key={project.id} value={project.id}>
+                                            {project.name}
+                                        </option>
+                                    ))}
+                                </select>
+                                <InputError message={(errors as any).project_id} className="mt-2" />
+                            </div>
+
+                            <div>
                                 <InputLabel htmlFor="title" value="Title" />
                                 <TextInput
                                     id="title"
                                     type="text"
-                                    value={data.title}
+                                    value={(data as any).title}
                                     onChange={(e) =>
-                                        setData('title', e.target.value)
+                                        setData('title' as any, e.target.value)
                                     }
                                     className="mt-1 block w-full"
                                     required
                                 />
                                 <InputError
-                                    message={errors.title}
+                                    message={(errors as any).title}
                                     className="mt-2"
                                 />
                             </div>
@@ -158,14 +192,14 @@ export default function ProposalForm({
                                 <TextInput
                                     id="client_name"
                                     type="text"
-                                    value={data.client_name}
+                                    value={(data as any).client_name}
                                     onChange={(e) =>
-                                        setData('client_name', e.target.value)
+                                        setData('client_name' as any, e.target.value)
                                     }
                                     className="mt-1 block w-full"
                                 />
                                 <InputError
-                                    message={errors.client_name}
+                                    message={(errors as any).client_name}
                                     className="mt-2"
                                 />
                             </div>
@@ -178,14 +212,14 @@ export default function ProposalForm({
                                 <TextInput
                                     id="client_email"
                                     type="email"
-                                    value={data.client_email}
+                                    value={(data as any).client_email}
                                     onChange={(e) =>
-                                        setData('client_email', e.target.value)
+                                        setData('client_email' as any, e.target.value)
                                     }
                                     className="mt-1 block w-full"
                                 />
                                 <InputError
-                                    message={errors.client_email}
+                                    message={(errors as any).client_email}
                                     className="mt-2"
                                 />
                             </div>
@@ -224,7 +258,7 @@ export default function ProposalForm({
                         </div>
 
                         <div className="space-y-4">
-                            {data.content.map((section, sectionIndex) => (
+                            {(data.content as any).map((section: any, sectionIndex: number) => (
                                 <div
                                     key={sectionIndex}
                                     className="rounded-lg border border-gray-200 p-4 dark:border-gray-700"
@@ -376,7 +410,7 @@ export default function ProposalForm({
                                 </div>
                             ))}
 
-                            {data.content.length === 0 && (
+                            {(data.content as any).length === 0 && (
                                 <p className="text-center text-gray-500 dark:text-gray-400">
                                     No content sections yet. Add one using the
                                     buttons above.

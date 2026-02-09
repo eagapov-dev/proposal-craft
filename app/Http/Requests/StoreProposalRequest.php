@@ -15,6 +15,7 @@ class StoreProposalRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'project_id' => ['nullable', 'uuid', Rule::exists('projects', 'id')->where('user_id', $this->user()->id)],
             'title' => ['required', 'string', 'max:255'],
             'client_name' => ['nullable', 'string', 'max:255'],
             'client_email' => ['nullable', 'email', 'max:255'],

@@ -11,6 +11,10 @@ class DashboardController extends Controller
     {
         $query = $request->user()->proposals()->withCount('views');
 
+        if ($request->filled('project_id')) {
+            $query->where('project_id', $request->input('project_id'));
+        }
+
         if ($request->filled('status')) {
             $query->where('status', $request->input('status'));
         }
@@ -25,11 +29,18 @@ class DashboardController extends Controller
 
         $proposals = $query->orderByDesc('updated_at')->paginate(15)->withQueryString();
 
+        $projects = $request->user()->projects()
+            ->where('status', 'active')
+            ->orderBy('name')
+            ->get(['id', 'name', 'color']);
+
         return Inertia::render('Dashboard', [
             'proposals' => $proposals,
+            'projects' => $projects,
             'filters' => [
                 'search' => $request->input('search', ''),
                 'status' => $request->input('status', ''),
+                'project_id' => $request->input('project_id', ''),
             ],
         ]);
     }

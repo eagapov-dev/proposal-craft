@@ -10,18 +10,21 @@ import { FormEvent, useState } from 'react';
 export default function Dashboard({
     proposals,
     filters,
+    projects,
 }: {
     proposals: PaginatedData<Proposal>;
     filters: DashboardFilters;
+    projects: Array<{ id: string; name: string; color: string }>;
 }) {
     const [search, setSearch] = useState(filters.search);
     const [status, setStatus] = useState(filters.status);
+    const [projectId, setProjectId] = useState(filters.project_id);
 
     function handleSearch(e: FormEvent) {
         e.preventDefault();
         router.get(
             route('dashboard'),
-            { search, status },
+            { search, status, project_id: projectId },
             { preserveState: true },
         );
     }
@@ -30,7 +33,16 @@ export default function Dashboard({
         setStatus(value);
         router.get(
             route('dashboard'),
-            { search, status: value },
+            { search, status: value, project_id: projectId },
+            { preserveState: true },
+        );
+    }
+
+    function handleProjectChange(value: string) {
+        setProjectId(value);
+        router.get(
+            route('dashboard'),
+            { search, status, project_id: value },
             { preserveState: true },
         );
     }
@@ -135,6 +147,18 @@ export default function Dashboard({
                             />
                         </div>
                     </form>
+                    <select
+                        value={projectId}
+                        onChange={(e) => handleProjectChange(e.target.value)}
+                        className="rounded-lg border border-gray-300 bg-white py-2 pl-3 pr-10 text-sm text-gray-900 focus:border-purple-500 focus:ring-purple-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
+                    >
+                        <option value="">All Projects</option>
+                        {projects.map((project) => (
+                            <option key={project.id} value={project.id}>
+                                {project.name}
+                            </option>
+                        ))}
+                    </select>
                     <select
                         value={status}
                         onChange={(e) => handleStatusChange(e.target.value)}

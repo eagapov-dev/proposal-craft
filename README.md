@@ -11,14 +11,29 @@ Open-source proposal management platform — an alternative to PandaDoc and Prop
 
 ## Features
 
-- Proposal CRUD with drag-and-drop content blocks (text, pricing, images, signatures)
-- Auto-calculated totals from pricing sections
-- Status workflow: Draft → Sent → Viewed → Accepted / Declined / Expired
-- Shareable public links for client viewing
-- Template system (personal + public templates)
-- Dashboard with search, status filtering, and pagination
-- RESTful API with full authorization policies
-- SSR support and dark mode
+- **Proposals:** CRUD with drag-and-drop content blocks (text, pricing tables, dividers)
+  - Auto-calculated totals from pricing sections
+  - Status workflow: Draft → Sent → Viewed → Accepted / Declined / Expired
+  - Shareable public links for client viewing and interaction
+  - Client can accept/decline proposals via public link
+  - View tracking with IP and user agent
+
+- **Projects:** Organize proposals into projects
+  - Color-coded project cards
+  - Client information and descriptions
+  - Project status: Active / Completed / Archived
+  - Filter proposals by project on dashboard
+  - Project statistics (total proposals, total value, accepted count)
+
+- **Templates:** Reusable proposal templates
+  - Personal and public templates
+  - Create proposals from templates with one click
+  - Full content editor with same blocks as proposals
+  - Share templates with team via public flag
+
+- **Dashboard:** Search, filter by status/project, pagination
+- **RESTful API** with full authorization policies
+- **SSR support** with Inertia.js and dark mode throughout
 
 ## Quick Start
 
@@ -74,8 +89,9 @@ php artisan test
 
 ## API
 
-All endpoints require authentication via `auth:sanctum`.
+All endpoints require authentication via `auth:sanctum`. API routes use `api.*` naming.
 
+**Proposals**
 | Method | Endpoint | Description |
 |--------|----------|-------------|
 | GET | `/api/proposals` | List proposals (filterable by `status`, `search`) |
@@ -85,7 +101,20 @@ All endpoints require authentication via `auth:sanctum`.
 | DELETE | `/api/proposals/{id}` | Delete proposal |
 | POST | `/api/proposals/{id}/send` | Mark as sent |
 | POST | `/api/proposals/{id}/duplicate` | Duplicate proposal |
-| GET | `/api/templates` | List accessible templates |
+
+**Projects**
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/projects` | List projects (filterable by `status`, `search`) |
+| POST | `/api/projects` | Create project |
+| GET | `/api/projects/{id}` | Show project |
+| PUT | `/api/projects/{id}` | Update project |
+| DELETE | `/api/projects/{id}` | Delete project |
+
+**Templates**
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/templates` | List accessible templates (personal + public) |
 | POST | `/api/templates` | Create template |
 | POST | `/api/templates/{id}/use` | Create proposal from template |
 
@@ -93,19 +122,31 @@ All endpoints require authentication via `auth:sanctum`.
 
 ```
 app/
-├── Enums/          # ProposalStatus
+├── Enums/          # ProposalStatus, ProjectStatus
 ├── Http/
 │   ├── Controllers/
-│   │   └── Api/    # ProposalController, TemplateController
-│   ├── Requests/   # Form validation
+│   │   ├── Api/    # ProposalController, ProjectController, TemplateController
+│   │   ├── DashboardController.php
+│   │   ├── ProjectController.php
+│   │   ├── TemplateController.php
+│   │   ├── ProposalFormController.php
+│   │   └── PublicProposalController.php
+│   ├── Requests/   # Form validation (Store/Update for Proposals, Projects, Templates)
 │   └── Resources/  # API resources
-├── Models/         # User, Proposal, ProposalView, Template
-└── Policies/       # Authorization
+├── Models/         # User, Proposal, Project, Template, ProposalView
+└── Policies/       # ProposalPolicy, ProjectPolicy, TemplatePolicy
 
 resources/js/
 ├── Components/     # StatusBadge, EmptyState, Pagination, etc.
-├── Layouts/        # AppLayout (sidebar), GuestLayout
-└── Pages/          # Dashboard, Auth, Profile
+├── Layouts/        # AppLayout (sidebar with navigation), GuestLayout
+└── Pages/
+    ├── Dashboard.tsx
+    ├── ProposalForm.tsx
+    ├── ProposalView.tsx
+    ├── Projects/   # Index, Form, Show
+    ├── Templates/  # Index, Form, Show
+    ├── Auth/       # Login, Register, etc.
+    └── Profile/    # Edit
 ```
 
 ## License

@@ -18,6 +18,7 @@ class StoreTemplateRequest extends FormRequest
             'description' => ['nullable', 'string'],
             'content' => ['required', 'array'],
             'settings' => ['nullable', 'array'],
+            'is_public' => ['nullable', 'boolean'],
         ];
     }
 }

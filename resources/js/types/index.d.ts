@@ -9,8 +9,36 @@ export interface User {
     logo_url?: string;
 }
 
+export interface Project {
+    id: string;
+    name: string;
+    client_name?: string;
+    client_email?: string;
+    description?: string;
+    status: string;
+    status_label: string;
+    status_color: string;
+    color: string;
+    proposals_count?: number;
+    created_at: string;
+    updated_at: string;
+}
+
+export interface Template {
+    id: string;
+    name: string;
+    description?: string;
+    content: ProposalSection[];
+    settings: Record<string, unknown>;
+    is_public: boolean;
+    is_owner: boolean;
+    created_at: string;
+    updated_at: string;
+}
+
 export interface Proposal {
     id: string;
+    project_id?: string;
     title: string;
     client_name: string;
     client_email?: string;
@@ -27,6 +55,7 @@ export interface Proposal {
     expires_at?: string;
     created_at: string;
     updated_at: string;
+    project?: Project;
 }
 
 export interface ProposalSection {
@@ -66,6 +95,7 @@ export interface PaginatedData<T> {
 export interface DashboardFilters {
     search: string;
     status: string;
+    project_id: string;
 }
 
 export type PageProps<
