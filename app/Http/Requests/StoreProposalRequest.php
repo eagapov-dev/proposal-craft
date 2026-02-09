@@ -16,7 +16,7 @@ class StoreProposalRequest extends FormRequest
     {
         return [
             'title' => ['required', 'string', 'max:255'],
-            'client_name' => ['required', 'string', 'max:255'],
+            'client_name' => ['nullable', 'string', 'max:255'],
             'client_email' => ['nullable', 'email', 'max:255'],
             'content' => ['nullable', 'array'],
             'content.*' => ['array'],

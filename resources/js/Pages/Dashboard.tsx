@@ -48,6 +48,21 @@ export default function Dashboard({
         });
     }
 
+    function handleSend(proposal: Proposal) {
+        if (!confirm(`Send "${proposal.title}" to client?`)) return;
+        axios.post(`/api/proposals/${proposal.id}/send`).then(() => {
+            router.reload();
+        });
+    }
+
+    function copyPublicLink(proposal: Proposal) {
+        axios.get(`/api/proposals/${proposal.id}`).then((response) => {
+            const publicUrl = response.data.data.public_url;
+            navigator.clipboard.writeText(publicUrl);
+            alert('Public link copied to clipboard!');
+        });
+    }
+
     function formatCurrency(amount: string) {
         return new Intl.NumberFormat('en-US', {
             style: 'currency',
@@ -74,7 +89,7 @@ export default function Dashboard({
                         Proposals
                     </h1>
                     <a
-                        href="#"
+                        href={route('proposals.create')}
                         className="inline-flex items-center rounded-lg bg-purple-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2"
                     >
                         <svg
@@ -142,7 +157,7 @@ export default function Dashboard({
                         description="Get started by creating your first proposal."
                         action={
                             <a
-                                href="#"
+                                href={route('proposals.create')}
                                 className="inline-flex items-center rounded-lg bg-purple-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-purple-700"
                             >
                                 Create Proposal
@@ -182,9 +197,15 @@ export default function Dashboard({
                                             className="hover:bg-gray-50 dark:hover:bg-gray-700/50"
                                         >
                                             <td className="whitespace-nowrap px-6 py-4">
-                                                <div className="text-sm font-medium text-gray-900 dark:text-white">
+                                                <a
+                                                    href={route(
+                                                        'proposals.edit',
+                                                        proposal.id,
+                                                    )}
+                                                    className="text-sm font-medium text-purple-600 hover:text-purple-700 dark:text-purple-400 dark:hover:text-purple-300"
+                                                >
                                                     {proposal.title}
-                                                </div>
+                                                </a>
                                             </td>
                                             <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500 dark:text-gray-400">
                                                 {proposal.client_name}
@@ -207,6 +228,57 @@ export default function Dashboard({
                                             </td>
                                             <td className="whitespace-nowrap px-6 py-4 text-right text-sm">
                                                 <div className="flex items-center justify-end gap-2">
+                                                    {proposal.status ===
+                                                        'draft' && (
+                                                        <button
+                                                            onClick={() =>
+                                                                handleSend(
+                                                                    proposal,
+                                                                )
+                                                            }
+                                                            className="text-gray-400 hover:text-blue-600 dark:hover:text-blue-400"
+                                                            title="Send to client"
+                                                        >
+                                                            <svg
+                                                                className="h-4 w-4"
+                                                                fill="none"
+                                                                viewBox="0 0 24 24"
+                                                                stroke="currentColor"
+                                                            >
+                                                                <path
+                                                                    strokeLinecap="round"
+                                                                    strokeLinejoin="round"
+                                                                    strokeWidth={
+                                                                        2
+                                                                    }
+                                                                    d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"
+                                                                />
+                                                            </svg>
+                                                        </button>
+                                                    )}
+                                                    <button
+                                                        onClick={() =>
+                                                            copyPublicLink(
+                                                                proposal,
+                                                            )
+                                                        }
+                                                        className="text-gray-400 hover:text-green-600 dark:hover:text-green-400"
+                                                        title="Copy public link"
+                                                    >
+                                                        <svg
+                                                            className="h-4 w-4"
+                                                            fill="none"
+                                                            viewBox="0 0 24 24"
+                                                            stroke="currentColor"
+                                                        >
+                                                            <path
+                                                                strokeLinecap="round"
+                                                                strokeLinejoin="round"
+                                                                strokeWidth={2}
+                                                                d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"
+                                                            />
+                                                        </svg>
+                                                    </button>
                                                     <button
                                                         onClick={() =>
                                                             handleDuplicate(

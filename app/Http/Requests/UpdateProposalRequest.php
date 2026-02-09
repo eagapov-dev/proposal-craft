@@ -16,7 +16,7 @@ class UpdateProposalRequest extends FormRequest
     {
         return [
             'title' => ['sometimes', 'required', 'string', 'max:255'],
-            'client_name' => ['sometimes', 'required', 'string', 'max:255'],
+            'client_name' => ['sometimes', 'nullable', 'string', 'max:255'],
             'client_email' => ['sometimes', 'nullable', 'email', 'max:255'],
             'content' => ['sometimes', 'nullable', 'array'],
             'content.*' => ['array'],
